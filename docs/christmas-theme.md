@@ -6,9 +6,30 @@ The header and footer use the supplied hat, warm lights and mirrored pine. The h
 
 ## Cache behavior and required purge
 
-LiteSpeed Cache is installed in the Local clone; Nginx serves Local, so a real LiteSpeed server cache hit/miss cannot be exercised here. There is no `advanced-cache.php` page-cache drop-in. The theme integrates with the installed LiteSpeed API at `litespeed_control_finalize`, caps its existing TTL at the next Rome midnight and preserves shorter/zero TTLs. This operates all year so a November response cannot cross into December. Rome calendar arithmetic also covers daylight-saving changes. If LiteSpeed marks the response for stale delivery, the theme marks it uncacheable rather than allowing it to survive a boundary. HTML browsers/proxies receive `no-cache, must-revalidate, max-age=0`; static assets retain existing cache behavior.
+LiteSpeed Cache 7.9.4 is installed in the Local clone; Nginx serves Local, so a real LiteSpeed server cache hit/miss cannot be exercised here. There is no `advanced-cache.php` page-cache drop-in.
 
-**On a future approved deployment or rollback, purge all LiteSpeed pages once** (LiteSpeed Cache → Toolbox → Purge → Purge All) and purge any separate host/CDN HTML cache. Previously cached pages do not execute new PHP. Any independent CDN must honor revalidation and must not override the bounded TTL or serve stale HTML. No annual purge or WP-Cron job is required for newly generated responses. Stale-serving configurations may reduce page-cache effectiveness because these responses are deliberately uncacheable. No cache options or database settings were changed locally, and production was not accessed.
+The theme uses the installed `litespeed_control_finalize` action. It first checks `litespeed_control_cacheable`, then reads the effective `litespeed_control_ttl` (including private, configured or custom TTLs). The setter is called **only when that positive TTL would expire after the next seasonal boundary**: December 1 00:00 or January 7 00:00, Europe/Rome. For example, a seven-day lifetime on December 9 is unchanged; a two-day lifetime on January 6 is shortened to January 7. No daily-midnight cap remains. Calendar arithmetic accounts for year rollover and daylight-saving changes.
+
+Uncacheable responses are left alone. Private responses retain their private flag and their existing TTL unless it crosses a boundary. Stale-enabled cacheable responses are marked hard no-cache with the installed `Control::set_nocache_hard()` method, without altering their TTL or privacy. The ordinary `litespeed_control_set_nocache` action is insufficient here: LiteSpeed's forced-cache flag can override its soft no-cache flag. The hard flag takes precedence. As before, enabling stale serving can therefore reduce cache effectiveness on seasonal pages.
+
+The theme emits **no HTTP Cache-Control override**. WordPress and plugin browser/proxy directives remain untouched. Static asset behavior is unchanged.
+
+**On a future approved deployment or rollback, purge all LiteSpeed pages once** (LiteSpeed Cache → Toolbox → Purge → Purge All) and purge any separate host/CDN HTML cache. Previously cached pages do not execute new PHP. Verify cache MISS/HIT headers and boundary expiry on the actual LiteSpeed host before release. Independent host/CDN/browser caches are outside this LiteSpeed TTL API: their HTML policies must expire or purge at the same two boundaries and must not serve stale seasonal HTML. Preserve WordPress's private/no-cache directives when configuring them.
+
+The installed plugin's **Forced Public Cache URI** path returns before `litespeed_control_finalize`. Do not apply that override to seasonal pages; remove/exclude any such rules or arrange explicit boundary purges before release. Other extensions that override TTL/cacheability after this callback also require review. With ordinary LiteSpeed caching, newly generated pages expire at the seasonal boundary without WP-Cron or an annual purge. No cache options or database settings were changed locally, and production was not accessed.
+
+### Cache correction validation
+
+`tests/php/christmas-theme-test.php` covers unchanged multi-day TTLs, exact/over-boundary expiry, both seasons, UTC/Rome conversion, year rollover, DST, nonpositive TTLs, uncacheable responses and absence of the removed header hook.
+
+`tests/php/christmas-litespeed-api-test.php` loads the **installed, unmodified** LiteSpeed API/Control classes and WordPress hook dispatcher without bootstrapping WordPress or connecting to its database. It checks configured public/private TTL lookup, the real TTL setter, cacheability/private flags, actual `X-LiteSpeed-Cache-Control` output, uncacheable responses, and hard no-cache protection for stale public/private/forced-cache responses. Run it explicitly alongside the ordinary PHP tests:
+
+```sh
+LITESPEED_PLUGIN_DIR="/path/to/wordpress/wp-content/plugins/litespeed-cache" \
+  "$PHP_BIN" tests/php/christmas-litespeed-api-test.php
+```
+
+Without that environment variable the installed-plugin test reports a skip, so source-only checkouts remain testable. This verifies the installed API contract, not server cache storage. Cache correction regressions: all 27 PHP scripts (including the explicit installed-plugin test), `npm run check`, 37 deployment checks, the three seasonal browser tests and existing Local smoke test passed. Local HTTP checks confirm the homepage no longer receives a theme Cache-Control override, while WordPress login retains `no-cache, must-revalidate, max-age=0, no-store, private`. Visual files, translations and supplied assets are unchanged by this correction.
 
 ## Local validation — December 9, 2026
 
