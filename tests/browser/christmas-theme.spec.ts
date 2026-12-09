@@ -13,8 +13,8 @@ test.describe('Christmas theme (active Rome season)', () => {
   });
 
   test('keeps seasonal decorations, navigation and crop correct across widths and languages', async ({ page }) => {
-    let airportRequests: string[] = [];
-    page.on('request', request => { if (request.url().includes('airport-festive-lights.svg')) airportRequests.push(request.url()); });
+    let heroRequests: string[] = [];
+    page.on('request', request => { if (/hero-christmas-|hero-airport-background|airport-festive-lights/.test(request.url())) heroRequests.push(request.url()); });
     const greetings = [
       ['/', 'Buone feste e buon viaggio!'],
       ['/en/', 'Happy holidays and safe travels!'],
@@ -24,20 +24,21 @@ test.describe('Christmas theme (active Rome season)', () => {
     for (const width of [1440, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const [path, greeting] of greetings) {
-        airportRequests = [];
+        heroRequests = [];
         await page.goto(path);
-        expect(airportRequests.length > 0).toBe(width >= 1024);
+        const expectedImage = width < 768 ? 'hero-christmas-mobile.webp' : 'hero-christmas-desktop.webp';
+        expect(heroRequests).toHaveLength(1);
+        expect(heroRequests[0]).toContain(expectedImage);
+        const image = page.locator('.hero__background-image');
+        expect(await image.evaluate(element => (element as HTMLImageElement).currentSrc)).toContain(expectedImage);
+        expect(await image.evaluate(element => (element as HTMLImageElement).complete && (element as HTMLImageElement).naturalWidth > 0)).toBe(true);
+        await expect(page.locator('.christmas-airport-lights')).toHaveCount(0);
         await expect(page.locator('.hero .christmas-greeting')).toContainText(greeting);
         await expect(page.locator('.site-footer .christmas-greeting')).toHaveText(greeting);
         await expect(page.locator('#rentacar-christmas-css')).toHaveCount(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         expect(await page.locator('.christmas-decoration').evaluateAll(elements => elements.every(element => element.getAttribute('aria-hidden') === 'true' && getComputedStyle(element).pointerEvents === 'none'))).toBe(true);
-        const crop = await page.locator('.hero__background-image, .christmas-airport-lights').evaluateAll(elements => elements.map(element => {
-          const style = getComputedStyle(element);
-          const rect = element.getBoundingClientRect();
-          return [rect.x, rect.y, rect.width, rect.height, element instanceof HTMLImageElement ? style.objectFit : style.backgroundSize, element instanceof HTMLImageElement ? style.objectPosition : style.backgroundPosition];
-        }));
-        expect(crop[0]).toEqual(crop[1]);
+        expect(await image.evaluate(element => getComputedStyle(element).objectFit)).toBe('cover');
         await expect(page.locator('.hero__background-image')).toHaveAttribute('fetchpriority', 'high');
         await expect(page.locator('.hero__background-image')).not.toHaveAttribute('loading', 'lazy');
         const toggle = page.locator('[data-menu-toggle]');

@@ -23,7 +23,8 @@ test.describe('final theme experience', () => {
     await expect(hero).toHaveClass(/hero--split/);
     await expect(hero.locator('.hero__media')).toHaveCount(0);
     const background = hero.locator('.hero__background-image');
-    await expect(background).toHaveAttribute('src', /hero-airport-background\.webp$/);
+    const seasonal = await page.locator('#rentacar-christmas-css').count() > 0;
+    await expect(background).toHaveAttribute('src', seasonal ? /hero-christmas-desktop\.webp$/ : /hero-airport-background\.webp$/);
     expect(await background.evaluate((element) => getComputedStyle(element).objectFit)).toBe('cover');
     await expect(page.locator('.trip-form')).toHaveCount(1);
     await expect(page.locator('.trip-form select[name="pickup_location"]')).toHaveCount(1);

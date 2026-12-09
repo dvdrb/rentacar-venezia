@@ -2,7 +2,11 @@
 
 The theme uses `rentacar_venezia_v2_christmas_active()` in `inc/christmas.php` as the only activation switch: December 1 at 00:00 through January 6 at 23:59:59, Europe/Rome, every year. It does not depend on the database timezone, options, cookies, scheduled jobs or query parameters. Returning false from this function disables all seasonal markup and the separate stylesheet. Original images and compiled assets are untouched.
 
-The header and footer use the supplied hat, warm lights and mirrored pine. The header string becomes visible with the existing `.js` navigation initialization so it does not jump when the fallback menu collapses; with JavaScript disabled the other seasonal artwork and greeting remain, while the string is omitted. The hero retains its airport photograph, fetch priority, crop, form and CTAs. The optional architecture overlay shares the photograph's cover sizing and 70% center positioning; it loads only at widths of at least 1024px because the narrow crop would carry the roofline lights across the heading. Six small CSS radial gradients animate once for four seconds, then remain static; reduced motion disables the animation. Decorations are hidden from accessibility APIs and pointer events. The greeting uses the existing interface translation map and typography.
+The header and footer use the supplied hat, warm lights and mirrored pine. The header string becomes visible with the existing `.js` navigation initialization so it does not jump when the fallback menu collapses; with JavaScript disabled the other seasonal artwork and greeting remain, while the string is omitted.
+
+During the season the hero uses a native `<picture>`: the dedicated mobile photograph below 768px, and the desktop photograph at desktop/tablet widths. Both retain their supplied dimensions and the existing absolute cover positioning, dark readability gradient, layout and high fetch priority. Only the selected source is requested. Outside the season the original airport image markup returns, with no seasonal source or asset requests. The artificial airport-light overlay has been removed, including its now-unused SVG.
+
+The PNG originals on Desktop remain untouched. Production WebPs were encoded with the existing `cwebp` tool at quality 88, method 6, preserving full dimensions (1672×941 desktop, 1122×1402 mobile). Their combined size is about 91% smaller than the source PNGs. Desktop hero pine corners are 25% wider and brighter; mobile and footer pine sizing remains restrained. Eight varied small CSS radial gradients animate once for four seconds, then remain static; reduced motion disables the animation. The greeting remains below the CTAs, with unchanged translations, a slightly larger warm-gold treatment and a small inline SVG snowflake. Decorations remain hidden from accessibility APIs and pointer events.
 
 ## Cache behavior and required purge
 
@@ -41,15 +45,22 @@ Without that environment variable the installed-plugin test reports a skip, so s
 
 Screenshots are outside Git at `/Users/dvdrb/Local Sites/rentacar-venezia-local/screenshots/christmas-20261209/`: `homepage-desktop.png`, `homepage-tablet.png`, `homepage-mobile.png`, their `-full.png` variants, `footer-{desktop,tablet,mobile}.png`, and `contact-desktop.png`.
 
-## Added asset sizes (uncompressed)
+## Final hero refinement validation
+
+All 27 PHP scripts (including the installed LiteSpeed API test), `npm run check`, seasonal CSS Stylelint, and homepage PHP lint passed. The three seasonal browser tests, existing Local smoke test, and 15 focused theme browser regressions passed again. Coverage checks the single selected hero request at each breakpoint, decoded images, fetch priority, all four languages, responsive overflow, reduced motion, navigation/language switching, date selection, fleet search and form validation/mocked success. Live successful form delivery remains excluded to avoid database writes.
+
+Seasonal boundary simulations verified that inactive homepages retain the original image and request neither seasonal hero, CSS nor decorations. The seasonal activation and cache PHP are byte-for-byte unchanged by the visual refinement. Updated desktop, tablet and mobile captures are in the same screenshot folder listed above.
+
+## Final asset sizes (uncompressed)
 
 | Asset | Bytes |
 | --- | ---: |
+| Desktop hero WebP | 200,324 |
+| Mobile hero WebP | 179,542 |
 | Santa hat SVG | 1,022 |
 | Header lights SVG | 4,168 |
-| Airport lights SVG | 6,851 |
 | Pine WebP (480×285, transparent) | 76,188 |
-| Seasonal CSS | 3,400 |
-| Total | 91,629 |
+| Seasonal CSS | 3,294 |
+| Total on disk | 464,538 |
 
-The four supplied images are preserved byte for byte. The pine image is reused by all four corners. Narrow screens do not request the optional airport overlay. Outside the season none of these assets is requested by the theme. No libraries, JavaScript, dependencies, plugins, reservation/pricing logic, SEO changes or database migrations were added.
+Each homepage requests one hero source, not both: seasonal artwork plus CSS total 284,996 bytes on desktop/tablet or 264,214 bytes on mobile, before HTTP compression. The hero replaces the original image request during the season. The pine image is reused by all corners. Outside the season none of these seasonal assets is requested by the theme. No libraries, JavaScript, dependencies, plugins, reservation/pricing logic, SEO changes or database migrations were added.
