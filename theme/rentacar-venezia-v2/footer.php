@@ -1,10 +1,16 @@
 <footer class="site-footer">
+    <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+        <div class="christmas-decoration christmas-footer-trim" aria-hidden="true"><span class="christmas-pine christmas-pine--left"></span><span class="christmas-pine christmas-pine--right"></span></div>
+    <?php endif; ?>
     <?php $business = rentacar_venezia_v2_business_data(); ?>
     <div class="rc-container site-footer__grid">
         <section aria-labelledby="footer-brand-title">
             <div id="footer-brand-title" class="site-footer__brand">
                 <?php rentacar_venezia_v2_brand_mark( 'footer' ); ?>
             </div>
+            <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+                <p class="christmas-greeting"><?php esc_html_e( 'Happy holidays and safe travels!', 'rentacar-venezia-v2' ); ?></p>
+            <?php endif; ?>
             <p><?php esc_html_e( 'Choose your preferred vehicle. Our team checks availability and confirms the final price personally.', 'rentacar-venezia-v2' ); ?></p>
         </section>
         <nav aria-label="<?php esc_attr_e( 'Explore and rental information', 'rentacar-venezia-v2' ); ?>">

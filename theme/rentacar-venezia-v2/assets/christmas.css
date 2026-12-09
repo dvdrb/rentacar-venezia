@@ -1,0 +1,77 @@
+/* Loaded only during the Rome Christmas season. All artwork stays outside the interaction layer. */
+.christmas-decoration,
+.christmas-decoration * { pointer-events: none; user-select: none; }
+
+.site-branding { position: relative; }
+
+.christmas-hat {
+  position: absolute;
+  top: -9px;
+  left: -4px;
+  width: 48px;
+  height: 40px;
+  background: url("images/christmas/santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-12deg);
+}
+
+.christmas-lights {
+  visibility: hidden;
+  position: absolute;
+  inset: auto 0 -23px;
+  height: 26px;
+  background: url("images/christmas/christmas-lights.svg") center top / 240px 27px repeat-x;
+}
+
+/* Reveal with the existing enhanced navigation, after its fallback menu collapses. */
+.js .christmas-lights { visibility: visible; }
+
+.christmas-hero-picture { position: absolute; inset: 0; }
+
+.christmas-hero-trim,
+.christmas-footer-trim { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.christmas-hero-trim { top: 98px; }
+.christmas-pine { position: absolute; top: 0; width: clamp(88px, 12.5vw, 188px); aspect-ratio: 480 / 285; background: url("images/christmas/pine-corner.webp") left top / contain no-repeat; opacity: .95; }
+.christmas-pine--left { left: 0; }
+.christmas-pine--right { right: 0; transform: scaleX(-1); }
+.site-footer { position: relative; }
+.christmas-footer-trim .christmas-pine { width: clamp(54px, 8vw, 112px); opacity: .5; }
+.site-footer > .rc-container { position: relative; z-index: 2; }
+
+.hero__copy .christmas-greeting,
+.site-footer .christmas-greeting { margin-top: 16px; color: #ffd58a; font-size: .9375rem; line-height: 1.5; }
+.christmas-snowflake { display: inline-flex; margin-right: 6px; color: #ffd58a; vertical-align: -3px; }
+.christmas-snowflake svg { fill: none; stroke: currentcolor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.christmas-snow { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.christmas-snow > span { position: absolute; top: -10px; left: var(--x); width: var(--size); height: calc(100% + 20px); opacity: var(--opacity); animation: christmas-fall var(--duration) linear var(--delay) infinite; }
+.christmas-snow > span::before { display: block; width: var(--size); height: var(--size); border-radius: 50%; background: #fff; content: ""; }
+
+@keyframes christmas-fall {
+  from { transform: translate3d(0, -5%, 0); }
+  to { transform: translate3d(var(--drift), 100%, 0); }
+}
+
+.christmas-snow-toggle { position: absolute; right: 151px; bottom: 13px; z-index: 3; width: 16px; height: 16px; margin: 0; accent-color: #ffd58a; }
+.christmas-snow-label { position: absolute; right: 24px; bottom: 9px; z-index: 3; width: 120px; color: #fff; font-size: .75rem; cursor: pointer; }
+.christmas-snow-toggle:checked ~ .christmas-snow > span { animation-play-state: paused; }
+.christmas-snow-toggle:checked ~ .christmas-snow { visibility: hidden; }
+
+@media (max-width: 767px) {
+  .christmas-snow > span:nth-child(n + 16) { display: none; }
+  .christmas-hat { top: -5px; left: -3px; width: 35px; height: 29px; }
+  .christmas-hero-trim { top: 90px; }
+  .christmas-pine { width: 66px; opacity: .6; }
+  .christmas-footer-trim .christmas-pine { width: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow { display: none; }
+  .christmas-snow > span { animation: none; }
+
+  .christmas-snow-toggle,
+  .christmas-snow-label { display: none; }
+}
+
+/* The extra greeting must not change the original last-paragraph contrast rule. */
+.hero--split .hero__copy > p:not(.eyebrow) { color: rgb(255 255 255 / 90%); }
+.hero--split .hero__copy > p.christmas-greeting { color: #ffd58a; }

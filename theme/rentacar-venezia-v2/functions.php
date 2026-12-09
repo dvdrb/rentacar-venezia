@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+require_once get_template_directory() . '/inc/christmas.php';
+require_once get_template_directory() . '/inc/winter-tyres.php';
 require_once get_template_directory() . '/inc/presentation.php';
 require_once get_template_directory() . '/inc/multilingual.php';
 require_once get_template_directory() . '/inc/business.php';
@@ -190,6 +192,9 @@ function rentacar_venezia_v2_assets() {
     $script = rentacar_venezia_v2_compiled_asset( 'main' );
 
     wp_enqueue_style( 'rentacar-venezia-v2', $style ? $style['uri'] : get_stylesheet_uri(), array(), rentacar_venezia_v2_asset_version( $style_path, $theme->get( 'Version' ) ) );
+    if ( rentacar_venezia_v2_christmas_active() ) {
+        wp_enqueue_style( 'rentacar-christmas', get_theme_file_uri( 'assets/christmas.css' ), array( 'rentacar-venezia-v2' ), rentacar_venezia_v2_asset_version( get_theme_file_path( 'assets/christmas.css' ), $theme->get( 'Version' ) ) );
+    }
     if ( $script ) {
         wp_enqueue_script( 'rentacar-venezia-v2', $script['uri'], array(), $script['version'], true );
         wp_localize_script(

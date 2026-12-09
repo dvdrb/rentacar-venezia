@@ -22,13 +22,33 @@ get_header();
 ?>
 <main id="main-content" class="site-main site-main--home">
     <section class="hero hero--split">
-        <img class="hero__background-image" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/hero/hero-airport-background.webp' ) ); ?>" width="1672" height="941" alt="<?php esc_attr_e( 'Rental car for Venice and Treviso', 'rentacar-venezia-v2' ); ?>" fetchpriority="high">
+        <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+            <picture class="christmas-hero-picture">
+                <source media="(max-width: 767px)" srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/christmas/hero-christmas-mobile.webp' ) ); ?>" width="1122" height="1402">
+                <img class="hero__background-image" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/christmas/hero-christmas-desktop.webp' ) ); ?>" width="1672" height="941" alt="<?php esc_attr_e( 'Rental car for Venice and Treviso', 'rentacar-venezia-v2' ); ?>" fetchpriority="high">
+            </picture>
+        <?php else : ?>
+            <img class="hero__background-image" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/hero/hero-airport-background.webp' ) ); ?>" width="1672" height="941" alt="<?php esc_attr_e( 'Rental car for Venice and Treviso', 'rentacar-venezia-v2' ); ?>" fetchpriority="high">
+        <?php endif; ?>
+        <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+            <div class="christmas-decoration christmas-hero-trim" aria-hidden="true"><span class="christmas-pine christmas-pine--left"></span><span class="christmas-pine christmas-pine--right"></span></div>
+            <input class="christmas-snow-toggle" id="christmas-snow-off" type="checkbox">
+            <label class="christmas-snow-label" for="christmas-snow-off"><?php esc_html_e( 'Pause snowfall', 'rentacar-venezia-v2' ); ?></label>
+            <div class="christmas-decoration christmas-snow" aria-hidden="true">
+                <?php for ( $flake = 0; $flake < 30; $flake++ ) : ?>
+                    <span style="<?php echo esc_attr( sprintf( '--x:%s%%;--size:%spx;--opacity:%s;--duration:%ss;--delay:-%ss;--drift:%spx;', ( $flake * 37 + 3 ) % 100, 2 + $flake % 4, .3 + ( $flake % 5 ) * .12, 12 + $flake % 9, ( $flake * 7 ) % 21, ( $flake % 2 ? -1 : 1 ) * ( 12 + $flake % 35 ) ) ); ?>"></span>
+                <?php endfor; ?>
+            </div>
+        <?php endif; ?>
         <div class="rc-container hero__inner">
             <div class="hero__copy">
                 <p class="eyebrow"><?php esc_html_e( 'Car rental at Venice and Treviso airports', 'rentacar-venezia-v2' ); ?></p>
                 <h1><?php esc_html_e( 'Car Rental in Venice & Treviso', 'rentacar-venezia-v2' ); ?></h1>
                 <p><?php esc_html_e( 'Choose your car, check availability and send a straightforward reservation request. Airport pickup and direct local assistance.', 'rentacar-venezia-v2' ); ?></p>
                 <div class="hero__actions"><a class="button" href="<?php echo esc_url( rentacar_venezia_v2_fleet_url() ); ?>"><?php esc_html_e( 'Explore our cars', 'rentacar-venezia-v2' ); ?></a><?php if ( $whatsapp_url ) : ?><a class="button button--whatsapp" href="<?php echo esc_url( $whatsapp_url ); ?>"><?php esc_html_e( 'Ask on WhatsApp', 'rentacar-venezia-v2' ); ?></a><?php endif; ?></div>
+                <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+                    <p class="christmas-greeting"><span class="christmas-decoration christmas-snowflake" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M8.5 4.5 12 8l3.5-3.5M8.5 19.5 12 16l3.5 3.5M3.75 11.25 8.5 10 7.25 5.25M16.75 18.75 15.5 14l4.75-1.25M3.75 12.75 8.5 14l-1.25 4.75M16.75 5.25 15.5 10l4.75 1.25"/></svg></span> <?php esc_html_e( 'Happy holidays and safe travels!', 'rentacar-venezia-v2' ); ?></p>
+                <?php endif; ?>
             </div>
             <form id="trip-filter" class="trip-form hero__trip-form" method="get" action="<?php echo esc_url( rentacar_venezia_v2_fleet_url() ); ?>" data-trip-form>
                 <fieldset>
@@ -65,7 +85,7 @@ get_header();
     <section id="fleet" class="section fleet-section" aria-labelledby="featured-cars-title">
         <div class="rc-container">
         <div class="section-heading"><div><p class="eyebrow"><?php esc_html_e( 'Explore the fleet', 'rentacar-venezia-v2' ); ?></p><h2 id="featured-cars-title"><?php esc_html_e( 'Choose your preferred car', 'rentacar-venezia-v2' ); ?></h2></div><a class="text-link" href="<?php echo esc_url( rentacar_venezia_v2_fleet_url() ); ?>"><?php esc_html_e( 'View all cars', 'rentacar-venezia-v2' ); ?></a></div>
-        <?php get_template_part( 'template-parts/global/notice' ); ?>
+        <?php get_template_part( 'template-parts/global/notice' ); get_template_part( 'template-parts/global/winter-tyres-notice' ); ?>
         <?php if ( $vehicles ) : ?>
             <div class="vehicle-grid vehicle-grid--featured"><?php foreach ( $vehicles as $vehicle ) : get_template_part( 'template-parts/vehicle/card', null, array( 'vehicle' => $vehicle, 'variant' => 'featured' ) ); endforeach; ?></div>
         <?php else : ?>
