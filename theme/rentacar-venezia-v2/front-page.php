@@ -32,7 +32,13 @@ get_header();
         <?php endif; ?>
         <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
             <div class="christmas-decoration christmas-hero-trim" aria-hidden="true"><span class="christmas-pine christmas-pine--left"></span><span class="christmas-pine christmas-pine--right"></span></div>
-            <div class="christmas-decoration christmas-snow" aria-hidden="true"></div>
+            <input class="christmas-snow-toggle" id="christmas-snow-off" type="checkbox">
+            <label class="christmas-snow-label" for="christmas-snow-off"><?php esc_html_e( 'Pause snowfall', 'rentacar-venezia-v2' ); ?></label>
+            <div class="christmas-decoration christmas-snow" aria-hidden="true">
+                <?php for ( $flake = 0; $flake < 30; $flake++ ) : ?>
+                    <span style="<?php echo esc_attr( sprintf( '--x:%s%%;--size:%spx;--opacity:%s;--duration:%ss;--delay:-%ss;--drift:%spx;', ( $flake * 37 + 3 ) % 100, 2 + $flake % 4, .3 + ( $flake % 5 ) * .12, 12 + $flake % 9, ( $flake * 7 ) % 21, ( $flake % 2 ? -1 : 1 ) * ( 12 + $flake % 35 ) ) ); ?>"></span>
+                <?php endfor; ?>
+            </div>
         <?php endif; ?>
         <div class="rc-container hero__inner">
             <div class="hero__copy">
@@ -79,7 +85,7 @@ get_header();
     <section id="fleet" class="section fleet-section" aria-labelledby="featured-cars-title">
         <div class="rc-container">
         <div class="section-heading"><div><p class="eyebrow"><?php esc_html_e( 'Explore the fleet', 'rentacar-venezia-v2' ); ?></p><h2 id="featured-cars-title"><?php esc_html_e( 'Choose your preferred car', 'rentacar-venezia-v2' ); ?></h2></div><a class="text-link" href="<?php echo esc_url( rentacar_venezia_v2_fleet_url() ); ?>"><?php esc_html_e( 'View all cars', 'rentacar-venezia-v2' ); ?></a></div>
-        <?php get_template_part( 'template-parts/global/notice' ); ?>
+        <?php get_template_part( 'template-parts/global/notice' ); get_template_part( 'template-parts/global/winter-tyres-notice' ); ?>
         <?php if ( $vehicles ) : ?>
             <div class="vehicle-grid vehicle-grid--featured"><?php foreach ( $vehicles as $vehicle ) : get_template_part( 'template-parts/vehicle/card', null, array( 'vehicle' => $vehicle, 'variant' => 'featured' ) ); endforeach; ?></div>
         <?php else : ?>

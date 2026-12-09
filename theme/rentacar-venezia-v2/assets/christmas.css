@@ -42,23 +42,22 @@
 .christmas-snowflake { display: inline-flex; margin-right: 6px; color: #ffd58a; vertical-align: -3px; }
 .christmas-snowflake svg { fill: none; stroke: currentcolor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
-.christmas-snow {
-  position: absolute;
-  inset: 100px 0 auto;
-  z-index: 1;
-  height: 42%;
-  opacity: .44;
-  background-image: radial-gradient(circle at 9% 12%, #fff 0 .8px, transparent 1.8px), radial-gradient(circle at 31% 28%, #fff 0 1.3px, transparent 2.3px), radial-gradient(circle at 68% 8%, #fff 0 1.7px, transparent 2.7px), radial-gradient(circle at 91% 52%, #fff 0 1px, transparent 2px), radial-gradient(circle at 80% 86%, #fff 0 1px, transparent 2px), radial-gradient(circle at 49% 64%, #fff 0 .7px, transparent 1.7px), radial-gradient(circle at 17% 78%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 57% 37%, #fff 0 .8px, transparent 1.8px);
-  background-size: 590px 310px;
-  animation: christmas-settle 4s ease-out both;
+.christmas-snow { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.christmas-snow > span { position: absolute; top: -10px; left: var(--x); width: var(--size); height: calc(100% + 20px); opacity: var(--opacity); animation: christmas-fall var(--duration) linear var(--delay) infinite; }
+.christmas-snow > span::before { display: block; width: var(--size); height: var(--size); border-radius: 50%; background: #fff; content: ""; }
+
+@keyframes christmas-fall {
+  from { transform: translate3d(0, -5%, 0); }
+  to { transform: translate3d(var(--drift), 100%, 0); }
 }
 
-@keyframes christmas-settle {
-  from { opacity: 0; transform: translateY(-22px); }
-  to { opacity: .44; transform: translateY(0); }
-}
+.christmas-snow-toggle { position: absolute; right: 151px; bottom: 13px; z-index: 3; width: 16px; height: 16px; margin: 0; accent-color: #ffd58a; }
+.christmas-snow-label { position: absolute; right: 24px; bottom: 9px; z-index: 3; width: 120px; color: #fff; font-size: .75rem; cursor: pointer; }
+.christmas-snow-toggle:checked ~ .christmas-snow > span { animation-play-state: paused; }
+.christmas-snow-toggle:checked ~ .christmas-snow { visibility: hidden; }
 
 @media (max-width: 767px) {
+  .christmas-snow > span:nth-child(n + 16) { display: none; }
   .christmas-hat { top: -5px; left: -3px; width: 35px; height: 29px; }
   .christmas-hero-trim { top: 90px; }
   .christmas-pine { width: 66px; opacity: .6; }
@@ -66,7 +65,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .christmas-snow { animation: none; }
+  .christmas-snow { display: none; }
+  .christmas-snow > span { animation: none; }
+
+  .christmas-snow-toggle,
+  .christmas-snow-label { display: none; }
 }
 
 /* The extra greeting must not change the original last-paragraph contrast rule. */

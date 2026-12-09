@@ -38,7 +38,7 @@ get_header();
                 <?php echo $fleet_page_content['before']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered through the_content. ?>
             </section>
         <?php endif; ?>
-        <?php get_template_part( 'template-parts/global/notice' ); ?>
+        <?php get_template_part( 'template-parts/global/notice' ); get_template_part( 'template-parts/global/winter-tyres-notice' ); ?>
         <?php if ( $fleet_vehicles ) : ?><div class="vehicle-grid vehicle-grid--catalogue"><?php foreach ( $fleet_vehicles as $vehicle ) : get_template_part( 'template-parts/vehicle/card', null, array( 'vehicle' => $vehicle, 'variant' => 'fleet' ) ); endforeach; ?></div><?php else : ?><section class="empty-state"><h2><?php esc_html_e( 'Our fleet is being updated.', 'rentacar-venezia-v2' ); ?></h2><p><?php esc_html_e( 'Please contact us on WhatsApp and we will help you find the right car.', 'rentacar-venezia-v2' ); ?></p><p class="empty-state__actions"><?php if ( rentacar_venezia_v2_whatsapp_url() ) : ?><a class="button button--whatsapp" href="<?php echo esc_url( rentacar_venezia_v2_whatsapp_url() ); ?>"><?php esc_html_e( 'WhatsApp', 'rentacar-venezia-v2' ); ?></a><?php endif; ?></p></section><?php endif; ?>
         <?php wp_reset_postdata(); ?>
         <?php

@@ -55,14 +55,30 @@ test.describe('Christmas theme (active Rome season)', () => {
     }
   });
 
-  test('settles after four seconds and disables snow motion on request', async ({ page }) => {
-    await page.goto('/');
-    const snow = page.locator('.christmas-snow');
-    expect(await snow.evaluate(element => getComputedStyle(element).animationIterationCount)).toBe('1');
-    await page.waitForTimeout(4200);
-    expect(await snow.evaluate(element => element.getAnimations().every(animation => animation.playState === 'finished'))).toBe(true);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await snow.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+  test('runs gentle snowfall with responsive density, pause and reduced-motion controls', async ({ page }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.goto('/');
+      const flakes = page.locator('.christmas-snow > span');
+      await expect(flakes).toHaveCount(30);
+      expect(await flakes.evaluateAll(elements => elements.filter(element => getComputedStyle(element).display !== 'none').length)).toBe(width < 768 ? 15 : 30);
+      expect(await flakes.first().evaluate(element => getComputedStyle(element).animationIterationCount)).toBe('infinite');
+      const start = await flakes.first().evaluate(element => getComputedStyle(element).transform);
+      await page.waitForTimeout(300);
+      expect(await flakes.first().evaluate(element => getComputedStyle(element).transform)).not.toBe(start);
+      await page.locator('#christmas-snow-off').focus();
+      await page.keyboard.press('Space');
+      await expect(page.locator('#christmas-snow-off')).toBeChecked();
+      expect(await flakes.first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe('paused');
+      await expect(page.locator('.christmas-snow')).toBeHidden();
+      await page.keyboard.press('Space');
+      await expect(page.locator('.christmas-snow')).toBeVisible();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(page.locator('.christmas-snow')).toBeHidden();
+      await expect(page.locator('#christmas-snow-off')).toBeHidden();
+      expect(await flakes.first().evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
   });
 
   test('retains date selection, vehicle search, reservation controls and contact validation', async ({ page }) => {

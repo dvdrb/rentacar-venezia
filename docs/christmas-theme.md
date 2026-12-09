@@ -6,7 +6,7 @@ The header and footer use the supplied hat, warm lights and mirrored pine. The h
 
 During the season the hero uses a native `<picture>`: the dedicated mobile photograph below 768px, and the desktop photograph at desktop/tablet widths. Both retain their supplied dimensions and the existing absolute cover positioning, dark readability gradient, layout and high fetch priority. Only the selected source is requested. Outside the season the original airport image markup returns, with no seasonal source or asset requests. The artificial airport-light overlay has been removed, including its now-unused SVG.
 
-The PNG originals on Desktop remain untouched. Production WebPs were encoded with the existing `cwebp` tool at quality 88, method 6, preserving full dimensions (1672×941 desktop, 1122×1402 mobile). Their combined size is about 91% smaller than the source PNGs. Desktop hero pine corners are 25% wider and brighter; mobile and footer pine sizing remains restrained. Eight varied small CSS radial gradients animate once for four seconds, then remain static; reduced motion disables the animation. The greeting remains below the CTAs, with unchanged translations, a slightly larger warm-gold treatment and a small inline SVG snowflake. Decorations remain hidden from accessibility APIs and pointer events.
+The PNG originals on Desktop remain untouched. Production WebPs were encoded with the existing `cwebp` tool at quality 88, method 6, preserving full dimensions (1672×941 desktop, 1122×1402 mobile). Their combined size is about 91% smaller than the source PNGs. Desktop hero pine corners are 25% wider and brighter; mobile and footer pine sizing remains restrained. Continuous hero-only snowfall uses 30 CSS particles on desktop and 15 below 768px. Their size, opacity, duration (12–20 seconds), negative start delay and horizontal drift vary deterministically. Only transforms animate. A keyboard-accessible, translated “Pause snowfall” checkbox pauses and hides the particles without JavaScript; unchecking resumes them. Reduced motion hides the snowfall and its unnecessary control entirely. The baked-in snow in the photographs is static and remains visible. The pause choice lasts for the current page; no storage or scripts are added. The greeting remains below the CTAs, with unchanged translations, a slightly larger warm-gold treatment and a small inline SVG snowflake. Decorations remain hidden from accessibility APIs and pointer events.
 
 ## Cache behavior and required purge
 
@@ -47,7 +47,7 @@ Screenshots are outside Git at `/Users/dvdrb/Local Sites/rentacar-venezia-local/
 
 ## Final hero refinement validation
 
-All 27 PHP scripts (including the installed LiteSpeed API test), `npm run check`, seasonal CSS Stylelint, and homepage PHP lint passed. The three seasonal browser tests, existing Local smoke test, and 15 focused theme browser regressions passed again. Coverage checks the single selected hero request at each breakpoint, decoded images, fetch priority, all four languages, responsive overflow, reduced motion, navigation/language switching, date selection, fleet search and form validation/mocked success. Live successful form delivery remains excluded to avoid database writes.
+All 27 PHP scripts (including the installed LiteSpeed API test), `npm run check`, seasonal CSS Stylelint, and homepage PHP lint passed. The three seasonal browser tests, existing Local smoke test, and 15 focused theme browser regressions passed again. Coverage checks the single selected hero request at each breakpoint, decoded images, fetch priority, all four languages, responsive overflow, continuous snowfall, keyboard pause/resume, reduced motion, navigation/language switching, date selection, fleet search and form validation/mocked success. Live successful form delivery remains excluded to avoid database writes.
 
 Seasonal boundary simulations verified that inactive homepages retain the original image and request neither seasonal hero, CSS nor decorations. The seasonal activation and cache PHP are byte-for-byte unchanged by the visual refinement. Updated desktop, tablet and mobile captures are in the same screenshot folder listed above.
 
@@ -60,7 +60,17 @@ Seasonal boundary simulations verified that inactive homepages retain the origin
 | Santa hat SVG | 1,022 |
 | Header lights SVG | 4,168 |
 | Pine WebP (480×285, transparent) | 76,188 |
-| Seasonal CSS | 3,294 |
-| Total on disk | 464,538 |
+| Seasonal CSS | 3,620 |
+| Total on disk | 464,864 |
 
-Each homepage requests one hero source, not both: seasonal artwork plus CSS total 284,996 bytes on desktop/tablet or 264,214 bytes on mobile, before HTTP compression. The hero replaces the original image request during the season. The pine image is reused by all corners. Outside the season none of these seasonal assets is requested by the theme. No libraries, JavaScript, dependencies, plugins, reservation/pricing logic, SEO changes or database migrations were added.
+Each homepage requests one hero source, not both: seasonal artwork plus CSS total 285,322 bytes on desktop/tablet or 264,540 bytes on mobile, before HTTP compression. The hero replaces the original image request during the season. The pine image is reused by all corners. Outside the season none of these seasonal assets is requested by the theme. No libraries, JavaScript, dependencies, plugins, reservation/pricing logic, SEO changes or database migrations were added.
+
+## Winter tyres notice — equipment period awaiting confirmation
+
+A single `template-parts/global/winter-tyres-notice.php` is included above the vehicle grid on both homepage and fleet page. It reuses the existing `.notice` styling and a decorative SVG snowflake; all four exact supplied translations use the existing interface map. This notice is independent of the Christmas activation condition and seasonal CSS.
+
+**The owner confirmed “during cold season”; exact start/end dates are still required.** The claim is disabled by default, rather than assuming that the Christmas dates describe tyre equipment. The template currently requires the explicit boolean `RENTACAR_WINTER_TYRES_CONFIRMED` to render. Do not enable it as a perpetual claim. Once the actual equipment period is confirmed, replace this pending gate with the confirmed window (or manage the confirmation flag only while the statement is accurate). Purge affected homepage/fleet caches when enabling or disabling the notice; existing cache TTL behavior is unchanged. No database, plugin settings or environment configuration were changed.
+
+Local verification temporarily enabled the gate in source only, then restored it. Both locations rendered the exact IT/EN/RO/RU notices at 1440px and 390px, above their grids and without overflow. Preview screenshots are `winter-notice-{home,fleet}-{1440,390}-preview.png` in the screenshot folder. These screenshots demonstrate appearance, not an enabled business claim. A focused PHP test checks the disabled default, confirmed rendering, shared integration, icon accessibility and independence from Christmas. Updated checks: all 28 PHP scripts, installed LiteSpeed API contract, owned-code PHP lint, `npm run check`, seasonal Stylelint and 19 browser regressions passed. Continuous snow captures are `snowfall-1440.png` and `snowfall-390.png`.
+
+LocalWP remains running for manual inspection. No merge or deployment was performed.
