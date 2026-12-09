@@ -1,8 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-// Confirm the actual equipment period before enabling this claim. Independent of Christmas.
-if ( ! defined( 'RENTACAR_WINTER_TYRES_CONFIRMED' ) || true !== RENTACAR_WINTER_TYRES_CONFIRMED ) {
+if ( ! rentacar_venezia_v2_winter_tyres_active() ) {
     return;
 }
 ?>

@@ -2,6 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once get_template_directory() . '/inc/christmas.php';
+require_once get_template_directory() . '/inc/winter-tyres.php';
 require_once get_template_directory() . '/inc/presentation.php';
 require_once get_template_directory() . '/inc/multilingual.php';
 require_once get_template_directory() . '/inc/business.php';
