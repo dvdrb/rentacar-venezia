@@ -62,6 +62,14 @@ final class Rentacar_Core_Reservation_Controller {
         wp_safe_redirect( add_query_arg( array( 'reservation_sent' => '1', 'reservation_ref' => rawurlencode( $request->get( 'reference' ) ) ), self::return_url() ) );
         exit;
     }
+    
+    public static function fresh_nonce() {
+    nocache_headers();
+
+    wp_send_json_success( array(
+        'nonce' => wp_create_nonce( 'rentacar_submit_reservation' ),
+    ) );
+    }
 
     public static function admin_notice() {
         if ( ! current_user_can( 'manage_options' ) || is_email( apply_filters( 'rentacar_core_reservation_recipient', '' ) ) ) {
