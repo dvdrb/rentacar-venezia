@@ -12,6 +12,9 @@
     <div class="site-header__inner rc-container">
         <div class="site-branding">
             <?php rentacar_venezia_v2_brand_mark( is_front_page() ? 'header-light' : 'header' ); ?>
+            <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+                <span class="christmas-decoration christmas-hat" aria-hidden="true"></span>
+            <?php endif; ?>
         </div>
         <nav id="primary-navigation" class="primary-navigation" aria-label="<?php esc_attr_e( 'Primary navigation', 'rentacar-venezia-v2' ); ?>" data-primary-navigation>
             <?php
@@ -38,4 +41,7 @@
             </button>
         </div>
     </div>
+    <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+        <span class="christmas-decoration christmas-lights" aria-hidden="true"></span>
+    <?php endif; ?>
 </header>

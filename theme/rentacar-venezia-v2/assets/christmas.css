@@ -1,0 +1,88 @@
+/* Loaded only during the Rome Christmas season. All artwork stays outside the interaction layer. */
+.christmas-decoration,
+.christmas-decoration * { pointer-events: none; user-select: none; }
+
+.site-branding { position: relative; }
+
+.christmas-hat {
+  position: absolute;
+  top: -9px;
+  left: -4px;
+  width: 48px;
+  height: 40px;
+  background: url("images/christmas/santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-12deg);
+}
+
+.christmas-lights {
+  visibility: hidden;
+  position: absolute;
+  inset: auto 0 -23px;
+  height: 26px;
+  background: url("images/christmas/christmas-lights.svg") center top / 240px 27px repeat-x;
+}
+
+/* Reveal with the existing enhanced navigation, after its fallback menu collapses. */
+.js .christmas-lights { visibility: visible; }
+
+.christmas-airport-lights {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  background-position: 70% center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.christmas-hero-trim,
+.christmas-footer-trim { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.christmas-hero-trim { top: 106px; }
+.christmas-pine { position: absolute; top: 0; width: clamp(70px, 10vw, 150px); aspect-ratio: 480 / 285; background: url("images/christmas/pine-corner.webp") left top / contain no-repeat; opacity: .8; }
+.christmas-pine--left { left: 0; }
+.christmas-pine--right { right: 0; transform: scaleX(-1); }
+.site-footer { position: relative; }
+.christmas-footer-trim .christmas-pine { width: clamp(54px, 8vw, 112px); opacity: .5; }
+.site-footer > .rc-container { position: relative; z-index: 2; }
+
+.hero__copy .christmas-greeting,
+.site-footer .christmas-greeting { margin-top: 16px; color: #ffe2a1; font-size: .875rem; line-height: 1.5; }
+.christmas-snowflake { display: inline-block; margin-right: 5px; color: #ffd47b; }
+
+.christmas-snow {
+  position: absolute;
+  inset: 100px 0 auto;
+  z-index: 1;
+  height: 42%;
+  opacity: .32;
+  background-image: radial-gradient(circle at 9% 12%, #fff 0 1px, transparent 2px), radial-gradient(circle at 31% 28%, #fff 0 1px, transparent 2px), radial-gradient(circle at 68% 8%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 91% 52%, #fff 0 1px, transparent 2px), radial-gradient(circle at 80% 86%, #fff 0 1px, transparent 2px), radial-gradient(circle at 49% 64%, #fff 0 1px, transparent 2px);
+  background-size: 530px 260px;
+  animation: christmas-settle 4s ease-out both;
+}
+
+@keyframes christmas-settle {
+  from { opacity: 0; transform: translateY(-22px); }
+  to { opacity: .32; transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+  .christmas-hat { top: -5px; left: -3px; width: 35px; height: 29px; }
+  .christmas-hero-trim { top: 90px; }
+  .christmas-pine { width: 66px; opacity: .6; }
+  .christmas-footer-trim .christmas-pine { width: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow { animation: none; }
+}
+
+/* The extra greeting must not change the original last-paragraph contrast rule. */
+.hero--split .hero__copy > p:not(.eyebrow) { color: rgb(255 255 255 / 90%); }
+.hero--split .hero__copy > p.christmas-greeting { color: #ffe2a1; }
+
+/* The narrow crop carries the roofline across the heading. Keep architecture lights on wide scenes only. */
+@media (min-width: 1024px) {
+  .christmas-airport-lights { background-image: url("images/christmas/airport-festive-lights.svg"); }
+}

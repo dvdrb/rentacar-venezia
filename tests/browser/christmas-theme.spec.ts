@@ -1,0 +1,102 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Christmas theme (active Rome season)', () => {
+  const parts = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Rome', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+  const month = Number(parts.find(part => part.type === 'month')?.value);
+  const day = Number(parts.find(part => part.type === 'day')?.value);
+  test.skip(month !== 12 && !(month === 1 && day <= 6), 'Active-season browser checks; boundary behavior is covered by the PHP tests.');
+  test.beforeEach(async ({ page }) => {
+    // Preserve Local isolation, including in a browser without the local CSP.
+    await page.route('**/*', route => new URL(route.request().url()).hostname === 'rentacar-venezia-local.local' ? route.continue() : route.abort());
+    // Successful enquiry persistence is outside this presentation test's scope.
+    await page.route('**/wp-admin/admin-post.php', route => route.abort());
+  });
+
+  test('keeps seasonal decorations, navigation and crop correct across widths and languages', async ({ page }) => {
+    let airportRequests: string[] = [];
+    page.on('request', request => { if (request.url().includes('airport-festive-lights.svg')) airportRequests.push(request.url()); });
+    const greetings = [
+      ['/', 'Buone feste e buon viaggio!'],
+      ['/en/', 'Happy holidays and safe travels!'],
+      ['/ro/', 'Sărbători fericite și drum bun!'],
+      ['/ru/', 'С праздниками и счастливого пути!'],
+    ];
+    for (const width of [1440, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 1000 });
+      for (const [path, greeting] of greetings) {
+        airportRequests = [];
+        await page.goto(path);
+        expect(airportRequests.length > 0).toBe(width >= 1024);
+        await expect(page.locator('.hero .christmas-greeting')).toContainText(greeting);
+        await expect(page.locator('.site-footer .christmas-greeting')).toHaveText(greeting);
+        await expect(page.locator('#rentacar-christmas-css')).toHaveCount(1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        expect(await page.locator('.christmas-decoration').evaluateAll(elements => elements.every(element => element.getAttribute('aria-hidden') === 'true' && getComputedStyle(element).pointerEvents === 'none'))).toBe(true);
+        const crop = await page.locator('.hero__background-image, .christmas-airport-lights').evaluateAll(elements => elements.map(element => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return [rect.x, rect.y, rect.width, rect.height, element instanceof HTMLImageElement ? style.objectFit : style.backgroundSize, element instanceof HTMLImageElement ? style.objectPosition : style.backgroundPosition];
+        }));
+        expect(crop[0]).toEqual(crop[1]);
+        await expect(page.locator('.hero__background-image')).toHaveAttribute('fetchpriority', 'high');
+        await expect(page.locator('.hero__background-image')).not.toHaveAttribute('loading', 'lazy');
+        const toggle = page.locator('[data-menu-toggle]');
+        if (await toggle.isVisible()) {
+          await toggle.click();
+          await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+          await page.keyboard.press('Escape');
+          await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        }
+        await page.locator('.language-switcher__trigger').click();
+        await expect(page.locator('.language-switcher a').first()).toBeVisible();
+        await page.keyboard.press('Escape');
+      }
+    }
+  });
+
+  test('settles after four seconds and disables snow motion on request', async ({ page }) => {
+    await page.goto('/');
+    const snow = page.locator('.christmas-snow');
+    expect(await snow.evaluate(element => getComputedStyle(element).animationIterationCount)).toBe('1');
+    await page.waitForTimeout(4200);
+    expect(await snow.evaluate(element => element.getAnimations().every(animation => animation.playState === 'finished'))).toBe(true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await snow.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+  });
+
+  test('retains date selection, vehicle search, reservation controls and contact validation', async ({ page }) => {
+    await page.goto('/en/');
+    const trip = page.locator('[data-trip-form]');
+    const pickup = new Date(); pickup.setDate(pickup.getDate() + 7);
+    const dropoff = new Date(pickup); dropoff.setDate(dropoff.getDate() + 4);
+    await trip.locator('[name="pickup_date"]').fill(pickup.toISOString().slice(0, 10));
+    await trip.locator('[name="return_date"]').fill(dropoff.toISOString().slice(0, 10));
+    await trip.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/pickup_date=/);
+    await expect(page.locator('.vehicle-card').first()).toBeVisible();
+    await page.locator('[data-reservation-trigger]').first().click();
+    await expect(page.locator('[data-reservation-form]')).toBeVisible();
+    await expect(page.locator('[data-reservation-form] [name="pickup_date"]')).not.toHaveValue('');
+    await page.keyboard.press('Escape');
+    await page.goto('/en/contact/');
+    const form = page.locator('.contact-form form');
+    await form.locator('button[type="submit"]').click();
+    expect(await form.evaluate(element => (element as HTMLFormElement).checkValidity())).toBe(false);
+    await expect(form.locator('[name="name"]')).toBeVisible();
+    await expect(form.locator('[name="privacy"]')).toBeVisible();
+    await form.locator('[name="name"]').fill('Seasonal UI Test');
+    await form.locator('[name="phone"]').fill('+393331234567');
+    await form.locator('[name="email"]').fill('seasonal-ui@example.invalid');
+    await form.locator('[name="topic"]').selectOption('general');
+    await form.locator('[name="message"]').fill('Synthetic local interface validation only.');
+    await form.locator('[name="privacy"]').check();
+    await page.route('**/wp-admin/admin-post.php', async route => {
+      expect(route.request().postData()).toContain('rentacar_contact_nonce=');
+      await route.fulfill({ status: 303, headers: { location: 'http://rentacar-venezia-local.local/en/contact/?contact_status=sent' }, body: '' });
+    });
+    await form.locator('button[type="submit"]').click();
+    await expect(page.locator('.contact-form__status')).toBeVisible();
+    await expect(page.locator('.christmas-hat')).toBeVisible();
+    expect(await page.locator('.site-header').evaluate(element => getComputedStyle(element).position)).not.toBe('absolute');
+  });
+});

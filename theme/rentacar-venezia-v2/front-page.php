@@ -23,12 +23,20 @@ get_header();
 <main id="main-content" class="site-main site-main--home">
     <section class="hero hero--split">
         <img class="hero__background-image" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/hero/hero-airport-background.webp' ) ); ?>" width="1672" height="941" alt="<?php esc_attr_e( 'Rental car for Venice and Treviso', 'rentacar-venezia-v2' ); ?>" fetchpriority="high">
+        <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+            <span class="christmas-decoration christmas-airport-lights" aria-hidden="true"></span>
+            <div class="christmas-decoration christmas-hero-trim" aria-hidden="true"><span class="christmas-pine christmas-pine--left"></span><span class="christmas-pine christmas-pine--right"></span></div>
+            <div class="christmas-decoration christmas-snow" aria-hidden="true"></div>
+        <?php endif; ?>
         <div class="rc-container hero__inner">
             <div class="hero__copy">
                 <p class="eyebrow"><?php esc_html_e( 'Car rental at Venice and Treviso airports', 'rentacar-venezia-v2' ); ?></p>
                 <h1><?php esc_html_e( 'Car Rental in Venice & Treviso', 'rentacar-venezia-v2' ); ?></h1>
                 <p><?php esc_html_e( 'Choose your car, check availability and send a straightforward reservation request. Airport pickup and direct local assistance.', 'rentacar-venezia-v2' ); ?></p>
                 <div class="hero__actions"><a class="button" href="<?php echo esc_url( rentacar_venezia_v2_fleet_url() ); ?>"><?php esc_html_e( 'Explore our cars', 'rentacar-venezia-v2' ); ?></a><?php if ( $whatsapp_url ) : ?><a class="button button--whatsapp" href="<?php echo esc_url( $whatsapp_url ); ?>"><?php esc_html_e( 'Ask on WhatsApp', 'rentacar-venezia-v2' ); ?></a><?php endif; ?></div>
+                <?php if ( rentacar_venezia_v2_christmas_active() ) : ?>
+                    <p class="christmas-greeting"><span class="christmas-decoration christmas-snowflake" aria-hidden="true">❄</span> <?php esc_html_e( 'Happy holidays and safe travels!', 'rentacar-venezia-v2' ); ?></p>
+                <?php endif; ?>
             </div>
             <form id="trip-filter" class="trip-form hero__trip-form" method="get" action="<?php echo esc_url( rentacar_venezia_v2_fleet_url() ); ?>" data-trip-form>
                 <fieldset>
