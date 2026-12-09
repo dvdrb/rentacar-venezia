@@ -65,6 +65,15 @@ add_action( 'admin_init', array( 'Rentacar_Core_Reservation_Extra_Settings', 're
 add_action( 'admin_menu', array( 'Rentacar_Core_Reservation_Extra_Settings', 'register_page' ) );
 add_action( 'rest_api_init', array( 'Rentacar_Core_Estimate_Controller', 'register_routes' ) );
 add_action( 'admin_post_nopriv_rentacar_submit_reservation', array( 'Rentacar_Core_Reservation_Controller', 'handle' ) );
+add_action(
+    'wp_ajax_rentacar_fresh_reservation_nonce',
+    array( 'Rentacar_Core_Reservation_Controller', 'fresh_nonce' )
+);
+
+add_action(
+    'wp_ajax_nopriv_rentacar_fresh_reservation_nonce',
+    array( 'Rentacar_Core_Reservation_Controller', 'fresh_nonce' )
+);
 add_action( 'admin_post_rentacar_submit_reservation', array( 'Rentacar_Core_Reservation_Controller', 'handle' ) );
 add_action( 'admin_post_nopriv_rentacar_submit_contact', array( 'Rentacar_Core_Contact_Controller', 'handle' ) );
 add_action( 'admin_post_rentacar_submit_contact', array( 'Rentacar_Core_Contact_Controller', 'handle' ) );
@@ -77,3 +86,30 @@ add_filter( 'rentacar_core_reservation_recipient', function( $recipient ) {
 add_filter( 'gettext', array( 'Rentacar_Core_Reservation_Translations', 'filter_gettext' ), 20, 3 );
 add_action( 'cli_init', array( 'Rentacar_Core_Cli_Commands', 'register' ) );
 add_filter( 'pre_wp_unique_post_slug', array( 'Rentacar_Core_Fleet_Provision', 'preserve_provisioned_slug' ), 20, 6 );
+
+
+
+add_action( 'wp_enqueue_scripts', function () {
+    $relative_path = 'assets/js/reservation-security.js';
+    $absolute_path = plugin_dir_path( __FILE__ ) . $relative_path;
+
+    if ( ! file_exists( $absolute_path ) ) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'rentacar-reservation-security',
+        plugin_dir_url( __FILE__ ) . $relative_path,
+        array(),
+        (string) filemtime( $absolute_path ),
+        false
+    );
+
+    wp_add_inline_script(
+        'rentacar-reservation-security',
+        'window.rentacarReservationSecurity = ' . wp_json_encode( array(
+            'endpoint' => admin_url( 'admin-ajax.php' ),
+        ) ) . ';',
+        'before'
+    );
+}, 5 );
